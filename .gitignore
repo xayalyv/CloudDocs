@@ -1,0 +1,15 @@
+# Secrets: never commit these
+.env
+nginx/certs/*
+!nginx/certs/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+
+# Local data and backups
+data/
+backups/
+*.sql
+*.sql.gz
+*.tar.gz
