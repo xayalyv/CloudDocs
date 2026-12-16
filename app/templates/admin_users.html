@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Admin · users{% endblock %}
+{% block content %}
+<h1>Admin panel</h1>
+{% set tab = 'users' %}{% include 'admin_nav.html' %}
+<table>
+  <thead><tr><th>Username</th><th>Role</th><th>Documents</th><th>Storage</th><th>Registered (UTC)</th><th>Last activity (UTC)</th><th></th></tr></thead>
+  <tbody>
+  {% for u, count, size in rows %}
+    <tr>
+      <td><b>{{ u.username }}</b></td>
+      <td>{% if u.is_admin %}<span class="tag warn">admin</span>{% else %}<span class="tag">user</span>{% endif %}</td>
+      <td>{{ count }}</td>
+      <td>{{ size|human_size }}</td>
+      <td>{{ u.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>{{ last_seen[u.id].strftime('%Y-%m-%d %H:%M') if last_seen.get(u.id) else '—' }}</td>
+      <td class="links"><a href="{{ url_for('admin_documents', owner=u.id) }}">Documents</a><a href="{{ url_for('admin_activity', user=u.id) }}">Activity</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">Admin rights can only be given on the server: <code>./scripts/make_admin.sh &lt;username&gt;</code></p>
+{% endblock %}

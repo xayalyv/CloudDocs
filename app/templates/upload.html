@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Upload{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Upload document</h1>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Title <input name="title" required maxlength="200"></label>
+    <label>Category
+      <select name="category" required>
+        {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Description <textarea name="description" rows="3"></textarea></label>
+    <label>File <input type="file" name="file" required
+      accept=".pdf,.docx,.xlsx,.pptx,.txt,.png,.jpg,.jpeg"></label>
+    <p class="muted">Allowed: PDF, DOCX, XLSX, PPTX, TXT, PNG, JPG · max 10 MB</p>
+    <button class="btn">Upload</button>
+  </form>
+</div>
+{% endblock %}

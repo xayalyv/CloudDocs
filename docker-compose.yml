@@ -1,0 +1,74 @@
+# =====================================================================
+# CloudDocs - Cloud-Based Document Management System
+# PaaS layer: 3 containers managed by Docker Compose
+#
+#   [browser] --HTTPS--> nginx --HTTP--> app (Flask/Gunicorn) --SQL--> db (PostgreSQL)
+#
+# Networks:
+#   frontend : nginx <-> app
+#   backend  : app <-> db   (internal: no Internet access, db is never exposed)
+# =====================================================================
+
+services:
+
+  # ---------- Web server / reverse proxy (TLS termination) ----------
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: clouddocs-nginx
+    restart: unless-stopped
+    ports:
+      # Published ONLY on the Host-only interface (not on the NAT side)
+      - "${HOST_IP:-192.168.232.10}:80:80"
+      - "${HOST_IP:-192.168.232.10}:443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - app
+    networks:
+      - frontend
+
+  # ---------- Application runtime (Python 3.12 + Flask + Gunicorn) ----------
+  app:
+    build: ./app
+    container_name: clouddocs-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      UPLOAD_DIR: /data/documents
+    volumes:
+      # Documents are stored on the separate 10 GB data disk (/dev/sdb)
+      - /srv/data/documents:/data/documents
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - frontend
+      - backend
+
+  # ---------- Database (PostgreSQL 16) ----------
+  db:
+    image: postgres:16-alpine
+    container_name: clouddocs-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      # Database files also live on the data disk
+      - /srv/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - backend
+    # No "ports:" section -> the database is NOT reachable from outside Docker
+
+networks:
+  frontend:
+  backend:
+    internal: true

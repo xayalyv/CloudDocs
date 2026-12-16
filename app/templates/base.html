@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CloudDocs{% endblock %} | CloudDocs</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+{% set authed = current_user.is_authenticated %}
+{% set ep = request.endpoint or '' %}
+<body class="{{ 'inside' if authed else 'outside' }}">
+{% if authed %}
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M10 22h12a4.5 4.5 0 0 0 .7-8.95 6.5 6.5 0 0 0-12.4-1.3A5 5 0 0 0 10 22z"/></svg>
+      CloudDocs
+    </a>
+    <a class="btn upload-btn" href="{{ url_for('upload') }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Upload
+    </a>
+    <nav>
+      <a class="{{ 'on' if ep in ('index','detail','edit') }}" href="{{ url_for('index') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>My documents</a>
+      <a class="{{ 'on' if ep == 'upload' }}" href="{{ url_for('upload') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Upload a file</a>
+      <a class="{{ 'on' if ep == 'activity' }}" href="{{ url_for('activity') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>My activity</a>
+      {% if current_user.is_admin %}
+      <span class="nav-group">Administration</span>
+      <a class="{{ 'on' if ep == 'admin_documents' }}" href="{{ url_for('admin_documents') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6z"/></svg>Admin panel</a>
+      <a class="{{ 'on' if ep == 'admin_users' }}" href="{{ url_for('admin_users') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 19a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 19a6 6 0 0 0-3.5-5.5"/></svg>Users</a>
+      <a class="{{ 'on' if ep == 'admin_activity' }}" href="{{ url_for('admin_activity') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>All activity</a>
+      {% endif %}
+    </nav>
+    <div class="account">
+      <span class="avatar{{ ' admin' if current_user.is_admin }}">{{ current_user.username[:1]|upper }}</span>
+      <span class="account-name">{{ current_user.username }}<small>{{ 'Administrator' if current_user.is_admin else 'User' }}</small></span>
+      <form method="post" action="{{ url_for('logout') }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="logout" title="Log out" aria-label="Log out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M14 16l4-4-4-4M18 12H8"/></svg>
+        </button>
+      </form>
+    </div>
+  </aside>
+  <div class="page">
+{% else %}
+  <div class="split">
+    <section class="intro">
+      <a class="brand" href="{{ url_for('login') }}">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M10 22h12a4.5 4.5 0 0 0 .7-8.95 6.5 6.5 0 0 0-12.4-1.3A5 5 0 0 0 10 22z"/></svg>
+        CloudDocs
+      </a>
+      <img src="{{ url_for('static', filename='img/hero.svg') }}" alt="Documents stored in a cloud" width="480" height="330">
+      <h2>Store and manage your documents in one place.</h2>
+      <p>Upload files from any computer on the network. Each user sees only their own documents.</p>
+    </section>
+    <div class="page">
+{% endif %}
+    <main>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer>CloudDocs, Cloud Technologies project: IaaS (VMware VM), PaaS (Docker with Nginx, Flask and PostgreSQL), SaaS (this web app).</footer>
+  </div>
+{% if not authed %}
+  </div>
+{% endif %}
+</body>
+</html>

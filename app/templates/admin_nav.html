@@ -1,0 +1,5 @@
+<div class="admin-tabs">
+  <a class="{{ 'on' if tab == 'docs' }}" href="{{ url_for('admin_documents') }}">All documents</a>
+  <a class="{{ 'on' if tab == 'users' }}" href="{{ url_for('admin_users') }}">Users</a>
+  <a class="{{ 'on' if tab == 'activity' }}" href="{{ url_for('admin_activity') }}">Activity of all users</a>
+</div>

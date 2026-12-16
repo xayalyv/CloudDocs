@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Admin · documents{% endblock %}
+{% block content %}
+<h1>Admin panel</h1>
+{% set tab = 'docs' %}{% include 'admin_nav.html' %}
+<div class="stats">
+  <div><b>{{ stats.users }}</b><span>users</span></div>
+  <div><b>{{ stats.documents }}</b><span>documents</span></div>
+  <div><b>{{ stats.size|human_size }}</b><span>storage used</span></div>
+  <div><b>{{ stats.events }}</b><span>logged events</span></div>
+</div>
+<form class="search" method="get">
+  <input name="q" value="{{ q }}" placeholder="Search in all documents">
+  <select name="owner">
+    <option value="">All users</option>
+    {% for u in users %}<option value="{{ u.id }}" {% if owner == u.id|string %}selected{% endif %}>{{ u.username }}</option>{% endfor %}
+  </select>
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="btn secondary">Filter</button>
+  {% if q or category or owner %}<a href="{{ url_for('admin_documents') }}">Clear</a>{% endif %}
+</form>
+<table>
+  <thead><tr><th>Owner</th><th>Title</th><th>Category</th><th>File</th><th>Size</th><th>Ver.</th><th>Uploaded (UTC)</th><th></th></tr></thead>
+  <tbody>
+  {% for d in docs %}
+    <tr>
+      <td><b>{{ d.owner.username }}</b></td>
+      <td><a href="{{ url_for('detail', doc_id=d.id) }}">{{ d.title }}</a></td>
+      <td><span class="cat-label cat-{{ d.category|lower }}">{{ d.category }}</span></td>
+      <td>{% set ext = d.original_name.rsplit('.', 1)[-1]|lower %}<span class="ft ft-{{ ext }}">{{ ext|upper }}</span> {{ d.original_name }}</td>
+      <td>{{ d.size_bytes|human_size }}</td>
+      <td>{{ d.version or 1 }}</td>
+      <td>{{ d.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td><a href="{{ url_for('download', doc_id=d.id) }}">Download</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8">No documents found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

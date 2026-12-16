@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Admin · activity{% endblock %}
+{% block content %}
+<h1>Admin panel</h1>
+{% set tab = 'activity' %}{% include 'admin_nav.html' %}
+<form class="search" method="get">
+  <select name="user">
+    <option value="">All users</option>
+    {% for u in users %}<option value="{{ u.id }}" {% if user == u.id|string %}selected{% endif %}>{{ u.username }}</option>{% endfor %}
+  </select>
+  <select name="action">
+    <option value="">All actions</option>
+    {% for a in actions %}<option {% if a == action %}selected{% endif %}>{{ a }}</option>{% endfor %}
+  </select>
+  <button class="btn secondary">Filter</button>
+  {% if user or action %}<a href="{{ url_for('admin_activity') }}">Clear</a>{% endif %}
+</form>
+<table>
+  <thead><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Details</th><th>IP address</th></tr></thead>
+  <tbody>
+  {% for l in logs %}
+    <tr>
+      <td>{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+      <td><b>{{ l.username or '—' }}</b></td>
+      <td><span class="tag {{ 'warn' if 'FAIL' in l.action or 'REJECT' in l.action or 'DENIED' in l.action else '' }}">{{ l.action }}</span></td>
+      <td>{{ l.detail }}</td>
+      <td class="mono">{{ l.ip }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No events.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

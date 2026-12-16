@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My documents{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My documents</h1>
+  <a class="btn" href="{{ url_for('upload') }}">Upload a document</a>
+</div>
+
+<div class="cats" aria-label="Filter by category">
+  <a class="cat cat-all{{ ' on' if not category }}" href="{{ url_for('index', q=q) if q else url_for('index') }}">All</a>
+  {% for c in categories %}
+  <a class="cat cat-{{ c|lower }}{{ ' on' if c == category }}" href="{{ url_for('index', category=c, q=q) if q else url_for('index', category=c) }}">{{ c }}</a>
+  {% endfor %}
+</div>
+
+<form class="search" method="get">
+  {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+  <input name="q" value="{{ q }}" placeholder="Search by title, description or file name" aria-label="Search">
+  <button class="btn secondary">Search</button>
+  {% if q or category %}<a class="clear" href="{{ url_for('index') }}">Clear</a>{% endif %}
+</form>
+
+{% if docs %}
+<p class="count">{{ docs|length }} document{{ '' if docs|length == 1 else 's' }}, {{ total_size|human_size }} in total. Only you can see them.</p>
+<ul class="files">
+  {% for d in docs %}
+  {% set ext = d.original_name.rsplit('.', 1)[-1]|lower %}
+  <li>
+    <span class="fileicon ft-{{ ext }}">{{ ext }}</span>
+    <div class="file-main">
+      <a class="file-title" href="{{ url_for('detail', doc_id=d.id) }}">{{ d.title }}</a>
+      <span class="file-meta">{{ d.original_name }}, {{ d.size_bytes|human_size }}, uploaded {{ d.uploaded_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+    </div>
+    <span class="cat-label cat-{{ d.category|lower }}">{{ d.category }}</span>
+    <a class="file-dl" href="{{ url_for('download', doc_id=d.id) }}">Download</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+  <img src="{{ url_for('static', filename='img/empty.svg') }}" alt="" width="200" height="142">
+  {% if q or category %}
+  <p>No documents match this search.</p>
+  <a href="{{ url_for('index') }}">Show all documents</a>
+  {% else %}
+  <p>You have no documents yet.</p>
+  <a class="btn" href="{{ url_for('upload') }}">Upload your first document</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

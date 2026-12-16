@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.title }}{% endblock %}
+{% block content %}
+{% set foreign = doc.owner_id != current_user.id %}
+{% if foreign %}<div class="flash admin">Admin view: this document belongs to <b>{{ doc.owner.username }}</b>. Your actions are recorded in the activity log.</div>{% endif %}
+<div class="card">
+  <h1>{{ doc.title }}</h1>
+  <dl>
+    <dt>Owner</dt><dd>{{ doc.owner.username }}</dd>
+    <dt>Category</dt><dd><span class="cat-label cat-{{ doc.category|lower }}">{{ doc.category }}</span></dd>
+    <dt>Description</dt><dd>{{ doc.description or '—' }}</dd>
+    <dt>File name</dt><dd>{{ doc.original_name }}</dd>
+    <dt>Size</dt><dd>{{ doc.size_bytes|human_size }}</dd>
+    <dt>Version</dt><dd>{{ doc.version or 1 }}</dd>
+    <dt>Uploaded (UTC)</dt><dd>{{ doc.uploaded_at.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+    <dt>Last edited (UTC)</dt><dd>{{ doc.updated_at.strftime('%Y-%m-%d %H:%M:%S') if doc.updated_at else '—' }}</dd>
+    <dt>SHA-256</dt><dd class="mono">{{ doc.sha256 }}</dd>
+  </dl>
+  <div class="actions">
+    {% if previewable %}<a class="btn secondary" href="{{ url_for('view', doc_id=doc.id) }}" target="_blank">View in browser</a>{% endif %}
+    <a class="btn" href="{{ url_for('download', doc_id=doc.id) }}">Download</a>
+    <a class="btn secondary" href="{{ url_for('edit', doc_id=doc.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('delete', doc_id=doc.id) }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn danger">Delete</button>
+    </form>
+  </div>
+</div>
+<p><a href="{{ url_for('admin_documents') if foreign else url_for('index') }}">← Back to {{ 'all documents' if foreign else 'my documents' }}</a></p>
+{% endblock %}
