@@ -160,5 +160,4 @@ Nginx → Load Balancer + ACM, files → S3, admin → IAM roles.
 
 ---
 
-Docker, Flask, Nginx and PostgreSQL documentation and an AI assistant (Claude) were used for guidance.
-I configured, tested and can explain every part of the system.
+Official documentation for Docker, Flask, Nginx and PostgreSQL was used as technical reference. Claude AI was also used as a supplementary learning and troubleshooting assistant. All implementation, configuration, testing and verification were carried out by me.
